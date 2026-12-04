@@ -30,6 +30,15 @@ def next_guidance(workflow: Workflow, snapshot: ScreenSnapshot) -> GuidanceRespo
             return GuidanceResponse(status="GUIDE", target_element_id=candidate.id,
                 instruction_tamil=f"{label} என்பதைத் தொடுங்கள்.",
                 instruction_english=f"Tap {label}.", confidence=0.8)
+    # Rapido versions frequently use an unlabeled editable destination field.
+    # A visible editable node is safer than guessing a coordinate and still lets
+    # the user choose every destination/result manually.
+    if workflow == Workflow.RAPIDO:
+        candidate = next((e for e in snapshot.elements if _safe(e) and e.visible and e.editable), None)
+        if candidate:
+            return GuidanceResponse(status="GUIDE", target_element_id=candidate.id,
+                instruction_tamil="Destination தேடல் பெட்டியைத் தொடுங்கள்.",
+                instruction_english="Tap the destination search box.", confidence=0.55)
     return GuidanceResponse(status="SAFE_FALLBACK", target_element_id=None,
         instruction_tamil="சரியான பொத்தான் தெரியவில்லை. திரையை மாற்றாமல் மீண்டும் முயற்சிக்கவும் அல்லது வழிகாட்டுதலை நிறுத்தவும்.",
         instruction_english="I cannot reliably see the next control. Please retry or stop guidance.", confidence=0.0)

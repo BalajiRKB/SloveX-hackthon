@@ -86,7 +86,10 @@ class NammaAccessibilityService : AccessibilityService(), TextToSpeech.OnInitLis
     private fun collect(node: AccessibilityNodeInfo, output: MutableList<UiItem>) {
         val text = node.text?.toString().orEmpty(); val description = node.contentDescription?.toString().orEmpty(); val resource = node.viewIdResourceName.orEmpty(); val label = "$text $description $resource".lowercase()
         val bounds = Rect(); node.getBoundsInScreen(bounds)
-        if (node.isVisibleToUser && bounds.width() > 0 && bounds.height() > 0 && privateTerms.none { label.contains(it) }) output += UiItem("element_${output.size}", text, description, resource, node.className?.toString().orEmpty(), bounds, node.isClickable, node.isEditable)
+        // Send a small actionable snapshot. Complex third-party screens otherwise exceed
+        // the backend's 80-element privacy/performance limit and get rejected.
+        val useful = node.isClickable || node.isEditable || text.isNotBlank() || description.isNotBlank() || resource.isNotBlank()
+        if (output.size < 75 && node.isVisibleToUser && useful && bounds.width() > 0 && bounds.height() > 0 && privateTerms.none { label.contains(it) }) output += UiItem("element_${output.size}", text, description, resource, node.className?.toString().orEmpty(), bounds, node.isClickable, node.isEditable)
         for (index in 0 until node.childCount) node.getChild(index)?.let { child -> collect(child, output); child.recycle() }
     }
 
