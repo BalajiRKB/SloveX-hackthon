@@ -30,7 +30,8 @@ Or run separately:
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r backend/requirements.txt
-.venv/bin/uvicorn app.main:app --app-dir backend --reload
+.venv/bin/uvicorn app.main:app --app-dir backend --port 8001 --reload
+# The local API listens at http://127.0.0.1:8001; the Vite app at 5173 is preconfigured for it.
 cd frontend && npm install && npm run dev
 ```
 
