@@ -55,7 +55,7 @@ async def guidance(request: GuidanceRequest) -> GuidanceResponse:
     session = sessions.get(request.session_id)
     if not session:
         raise HTTPException(404, "Guidance session not found")
-    return next_guidance(session.workflow, request.snapshot)
+    return await next_guidance(session.workflow, session.transcript, request.snapshot)
 
 
 @router.post("/api/v1/session/stop")
