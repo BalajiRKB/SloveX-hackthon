@@ -1,22 +1,38 @@
-# Namma Guide AI
+# Lumina Learn AI
 
-Local-first Tamil/English Android voice guidance for elderly users. It reads accessible controls, highlights a verified real control, and speaks the next manual action. **It never taps controls, sends messages, books rides, or makes payments.**
+**Turn any topic into a story worth watching.** A local-first, grade-adaptive educational animation studio for Apple Silicon Macs.
 
-## Status
-The primary mobile client is now **Flutter** in [`flutter-app/`](flutter-app/). It provides the elder-friendly UI, voice recording, local backend settings, API client, Tamil TTS, and workflow state. Its Android Kotlin host implements the platform-only accessibility service, hierarchy extraction, event stream, and non-touch-blocking overlay. The earlier Compose proof of concept remains in `android-app/` as a reference. Physical-device testing is still required.
+## What is implemented
+- React + TypeScript + Vite premium studio UI styled with Tailwind CSS.
+- FastAPI API backed by persistent SQLite project storage.
+- Grade 1–12 profiles and strict Pydantic story/scene schemas.
+- Ollama integration for `qwen3:4b`; a visibly labelled deterministic draft is used only while Ollama is unavailable.
+- Live SSE generation status, project history, editable API resources, supported-action whitelisting, and local-only CORS.
 
-## Quick start
+## Requirements (macOS)
 ```bash
-cd backend
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-pip install mlx-whisper # Apple Silicon local speech engine
-cp .env.example .env
-ollama pull qwen3.5:4b
-uvicorn main:app --host 0.0.0.0 --port 8000
-pytest -q
+brew install node ffmpeg ollama
+ollama serve                  # in a separate terminal
+ollama pull qwen3:4b
+```
+Python 3.11+ is recommended. Python 3.14 compatibility depends on your installed FastAPI release.
+
+## Start
+```bash
+git clone <your-repository-url>
+cd SloveX-hackthon
+chmod +x start.sh
+./start.sh
+```
+Open `http://127.0.0.1:5173`.
+
+Or run separately:
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r backend/requirements.txt
+.venv/bin/uvicorn app.main:app --app-dir backend --reload
+cd frontend && npm install && npm run dev
 ```
 
-Run the Flutter client with `cd flutter-app && flutter run`. Configure the backend URL and token from **Local server settings** in the app for your trusted development Wi-Fi. Do not ship cleartext HTTP or the development token.
-
-See [docs/SETUP.md](docs/SETUP.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and [docs/DEMO.md](docs/DEMO.md).
+## Current limitations
+This first implementation completes the persisted AI story → validated storyboard workflow. The Remotion renderer, MP4 export, and macOS `say` scene-audio integration are the next implementation slice; they are not represented as completed controls in the UI. The API deliberately falls back to a labelled local draft if Ollama/model connectivity fails rather than misrepresenting generated content.
