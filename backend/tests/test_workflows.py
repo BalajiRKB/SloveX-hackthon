@@ -21,6 +21,12 @@ def test_target_is_real_element_id():
     assert response.target_element_id == "element_1"
 
 
+def test_rapido_unclickable_accessibility_button_is_guided():
+    screen = ScreenSnapshot(package_name="com.rapido.passenger", screen_signature="home", elements=[UiElement(id="element_1", text="", content_description="Where do you want to go?", class_name="android.widget.Button", bounds=Rect(left=62, top=478, right=1018, bottom=586), clickable=False)])
+    response = next_guidance(Workflow.RAPIDO, screen)
+    assert response.target_element_id == "element_1"
+
+
 def test_payment_control_is_never_selected():
     screen = ScreenSnapshot(package_name="x", screen_signature="a", elements=[element("element_1", "Pay now")])
     response = next_guidance(Workflow.RAPIDO, screen)

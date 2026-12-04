@@ -4,7 +4,7 @@ SENSITIVE = ("password", "credit card", "cvv", "otp", "upi pin", "payment", "pay
 TARGETS = {
     Workflow.CONTACTS: (("search", "தேடு"), ("ramesh", "ரமேஷ்")),
     Workflow.WHATSAPP: (("new chat", "search", "message", "chat", "தேடு"), ("send", "அனுப்பு")),
-    Workflow.RAPIDO: (("pickup", "destination", "where to", "drop", "book", "ride"),),
+    Workflow.RAPIDO: (("where do", "want to go", "destination", "pickup", "drop", "search", "bike", "book", "ride"),),
 }
 
 
@@ -18,7 +18,7 @@ def _safe(element: UiElement) -> bool:
 
 
 def _find(snapshot: ScreenSnapshot, terms: tuple[str, ...]) -> UiElement | None:
-    return next((e for e in snapshot.elements if _safe(e) and (e.clickable or e.editable) and any(t in _label(e) for t in terms)), None)
+    return next((e for e in snapshot.elements if _safe(e) and (e.clickable or e.editable or "button" in e.class_name.lower()) and any(t in _label(e) for t in terms)), None)
 
 
 def next_guidance(workflow: Workflow, snapshot: ScreenSnapshot) -> GuidanceResponse:
