@@ -34,6 +34,7 @@ class _NammaAppState extends State<NammaApp> {
   late final GuideController guide;
   late final NammaApi api;
   final native = NativeAccessibility();
+  final _navigatorKey = GlobalKey<NavigatorState>();
   bool online = false;
   bool accessible = false;
 
@@ -70,6 +71,7 @@ class _NammaAppState extends State<NammaApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Namma Guide AI',
+      navigatorKey: _navigatorKey,
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
@@ -181,10 +183,14 @@ class _NammaAppState extends State<NammaApp> {
   }
 
   Future<void> _settings(BuildContext context) async {
+    // This State is above MaterialApp. Use its Navigator context so the sheet
+    // can always be presented from header and bottom settings controls.
+    final navigatorContext = _navigatorKey.currentContext;
+    if (navigatorContext == null) return;
     final url = TextEditingController(text: api.url);
     final token = TextEditingController(text: api.token);
     await showModalBottomSheet<void>(
-      context: context,
+      context: navigatorContext,
       isScrollControlled: true,
       showDragHandle: true,
       builder: (sheetContext) => Padding(
