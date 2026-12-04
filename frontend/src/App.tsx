@@ -2,7 +2,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import {Sparkles,Film,Download,Play,LoaderCircle,CircleCheck,CircleAlert,MonitorPlay,Leaf,Orbit,Zap,Plus,Volume2} from 'lucide-react';
 import './index.css';
 import QuizPanel from './QuizPanel';
-const HOST=import.meta.env.VITE_API_URL||'http://127.0.0.1:8003',API=HOST+'/api';
+const HOST=import.meta.env.VITE_API_URL||'http://127.0.0.1:8001',API=HOST+'/api';
 type Project={id:string;topic:string;grade:number;language?:string;quiz_available?:boolean;quiz_version?:string;duration:number;actual_duration?:number;render_mode?:string;status:string;progress?:string;error?:string;video_url?:string|null;poster_url?:string;story?:{title:string}};
 type Health={ollama:{online:boolean;model:string};ffmpeg:boolean;narration:boolean};
 const active=(p:Project)=>!['ready','failed','draft'].includes(p.status);
