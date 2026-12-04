@@ -6,6 +6,8 @@ import android.graphics.Color
 import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
 import android.speech.tts.TextToSpeech
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
@@ -38,6 +40,7 @@ class NammaAccessibilityService : AccessibilityService(), TextToSpeech.OnInitLis
     }
 
     private val executor = Executors.newSingleThreadExecutor()
+    private val mainHandler = Handler(Looper.getMainLooper())
     private val privateTerms = listOf("password", "pin", "cvv", "otp", "credit card", "payment", "upi")
     private var guidance: GuidanceConfig? = null
     private var elements: List<UiItem> = emptyList()
@@ -105,8 +108,15 @@ class NammaAccessibilityService : AccessibilityService(), TextToSpeech.OnInitLis
             val response = connection.inputStream.bufferedReader().use { it.readText() }; val json = JSONObject(response)
             val selectedId = if (json.isNull("target_element_id")) null else json.getString("target_element_id")
             if (selectedId != null && items.none { it.id == selectedId }) return@execute
-            targetId = selectedId; refreshHighlight()
-            json.optString("instruction_tamil").takeIf { it.isNotBlank() }?.let(::speak)
+            val instruction = json.optString("instruction_tamil")
+            // Network work is off-main-thread; overlays must be changed on the
+            // service main thread or Android silently rejects the visual update.
+            mainHandler.post {
+                if (guidance?.sessionId != config.sessionId) return@post
+                targetId = selectedId
+                refreshHighlight()
+                if (instruction.isNotBlank()) speak(instruction)
+            }
         } catch (_: Exception) { /* Keep user interaction uninterrupted if LAN changes. */ }
     }
 
@@ -132,6 +142,8 @@ class NammaAccessibilityService : AccessibilityService(), TextToSpeech.OnInitLis
     private fun stop(message: String) { guidance = null; targetId = null; removeHighlight(); bubble?.let { getSystemService(WindowManager::class.java).removeView(it) }; bubble = null; speak(message) }
     private fun removeHighlight() { highlight?.let { getSystemService(WindowManager::class.java).removeView(it) }; highlight = null }
     private fun speak(text: String) { tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "namma-guidance") }
-    override fun onInterrupt() = stop("வழிகாட்டுதல் இடைநிறுத்தப்பட்டது.")
+    // Android may interrupt spoken accessibility feedback when another service speaks.
+    // This must not end an active user guidance session or remove its overlay.
+    override fun onInterrupt() { tts?.stop() }
     override fun onDestroy() { if (active === this) active = null; stop(""); tts?.shutdown(); executor.shutdownNow(); super.onDestroy() }
 }
