@@ -9,3 +9,5 @@ data/audio/
 data/videos/
 .env
 .DS_Store
+
+data/voices/
