@@ -30,6 +30,7 @@ class GuideController extends ChangeNotifier {
   final _recorder = AudioRecorder();
   StreamSubscription<ScreenSnapshot>? _subscription;
   String? _session;
+  bool _backgroundGuidance = false;
   GuideStatus status = GuideStatus.idle;
   String task = '';
   String transcript = '';
@@ -84,6 +85,16 @@ class GuideController extends ChangeNotifier {
       _session = await api.startSession(intent['workflow'] as String, text);
       task = intent['display_name'] as String;
       step = 1;
+      _backgroundGuidance = await native.startBackgroundGuidance(
+        sessionId: _session!,
+        workflow: intent['workflow'] as String,
+        baseUrl: api.url,
+        token: api.token,
+      );
+      if (!_backgroundGuidance) {
+        _fail('Enable Accessibility permission and install the requested app.');
+        return;
+      }
       _set(
         GuideStatus.intentDetected,
         intent['instruction_tamil'] as String,
@@ -96,7 +107,8 @@ class GuideController extends ChangeNotifier {
 
   Future<void> _onSnapshot(ScreenSnapshot screen) async {
     final session = _session;
-    if (session == null ||
+    if (_backgroundGuidance ||
+        session == null ||
         status == GuideStatus.paused ||
         status == GuideStatus.stopped) {
       return;
@@ -129,6 +141,8 @@ class GuideController extends ChangeNotifier {
 
   Future<void> stop() async {
     _session = null;
+    _backgroundGuidance = false;
+    await native.stopBackgroundGuidance();
     await native.highlight(null);
     _set(
       GuideStatus.stopped,

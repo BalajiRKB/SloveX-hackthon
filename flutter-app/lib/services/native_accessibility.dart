@@ -11,6 +11,21 @@ class NativeAccessibility {
   );
   Future<void> highlight(String? id) =>
       _methods.invokeMethod('setHighlight', {'elementId': id});
+  Future<bool> startBackgroundGuidance({
+    required String sessionId,
+    required String workflow,
+    required String baseUrl,
+    required String token,
+  }) async =>
+      (await _methods.invokeMethod<bool>('startBackgroundGuidance', {
+        'sessionId': sessionId,
+        'workflow': workflow,
+        'baseUrl': baseUrl,
+        'token': token,
+      })) ??
+      false;
+  Future<void> stopBackgroundGuidance() =>
+      _methods.invokeMethod('stopBackgroundGuidance');
   Future<void> openSettings() =>
       _methods.invokeMethod('openAccessibilitySettings');
   Future<bool> get enabled async =>

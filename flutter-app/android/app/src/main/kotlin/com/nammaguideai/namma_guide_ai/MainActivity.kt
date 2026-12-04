@@ -13,6 +13,16 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.nammaguideai/accessibility").setMethodCallHandler { call, result ->
             when (call.method) {
                 "setHighlight" -> { NammaAccessibilityService.setHighlight(call.argument<String>("elementId")); result.success(null) }
+                "startBackgroundGuidance" -> {
+                    val started = NammaAccessibilityService.startGuidance(
+                        call.argument<String>("sessionId") ?: "",
+                        call.argument<String>("workflow") ?: "",
+                        call.argument<String>("baseUrl") ?: "",
+                        call.argument<String>("token") ?: "",
+                    )
+                    result.success(started)
+                }
+                "stopBackgroundGuidance" -> { NammaAccessibilityService.stopGuidance(); result.success(null) }
                 "openAccessibilitySettings" -> { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); result.success(null) }
                 "isAccessibilityEnabled" -> result.success(NammaAccessibilityService.enabled())
                 else -> result.notImplemented()
